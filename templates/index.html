@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quote Generator 💬</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Random Quote Generator ✨</h1>
+
+        <p id="welcome">Welcome, {{ name }} 👋</p>
+
+        <div class="quote-box">
+            <p id="quote">Click the button to get a quote!</p>
+        </div>
+
+        <button id="btn">Generate Quote</button>
+
+        <div class="name-input">
+            <input type="text" id="username" placeholder="Enter your name">
+            <button id="saveName">Save Name</button>
+        </div>
+    </div>
+
+    <script>
+        // Fetch and display quote
+        document.getElementById("btn").addEventListener("click", () => {
+            fetch("/get_quote")
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("quote").innerText =
+                        `"${data.quote}"\n\n— ${data.author}`;
+                });
+        });
+
+        // Save user name + update welcome message
+        document.getElementById("saveName").addEventListener("click", () => {
+            const name = document.getElementById("username").value.trim();
+            if (name) {
+                fetch("/save_name", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    // Update welcome text live
+                    document.getElementById("welcome").innerText = `Welcome, ${name} 👋`;
+                    // Clear input box
+                    document.getElementById("username").value = "";
+                });
+            } else {
+                alert("Please enter a name!");
+            }
+        });
+    </script>
+</body>
+</html>
